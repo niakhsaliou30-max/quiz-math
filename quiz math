@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Math Pro</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.quiz-container {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 15px;
+    width: 350px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+#question {
+    font-size: 20px;
+    margin: 20px 0;
+}
+
+button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+#next-btn {
+    background: #22c55e;
+}
+
+#timer {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #facc15;
+}
+
+#score {
+    font-size: 22px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h1>Quiz Math 🧠</h1>
+    <div id="question">Chargement...</div>
+    <div id="answers"></div>
+    <button id="next-btn" onclick="nextQuestion()" style="display:none;">Suivant</button>
+    <div id="timer">Temps : 10s</div>
+    <div id="score"></div>
+</div>
+
+<script>
+const quiz = [
+    { q: "5 + 7 = ?", a: ["10", "12", "14", "11"], correct: 1 },
+    { q: "9 x 3 = ?", a: ["27", "21", "18", "24"], correct: 0 },
+    { q: "15 - 6 = ?", a: ["7", "8", "9", "10"], correct: 2 },
+    { q: "12 ÷ 4 = ?", a: ["2", "3", "4", "6"], correct: 1 },
+    { q: "√16 = ?", a: ["2", "3", "4", "5"], correct: 2 }
+];
+
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 10;
+
+function loadQuestion() {
+    clearInterval(timer);
+    timeLeft = 10;
+    document.getElementById("timer").textContent = "Temps : " + timeLeft + "s";
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = "Temps : " + timeLeft + "s";
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            nextQuestion();
+        }
+    }, 1000);
+
+    const q = quiz[current];
+    document.getElementById("question").textContent = q.q;
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = answer;
+        btn.onclick = () => selectAnswer(index);
+        answersDiv.appendChild(btn);
+    });
+
+    document.getElementById("next-btn").style.display = "none";
+}
+
+function selectAnswer(index) {
+    clearInterval(timer);
+    const correct = quiz[current].correct;
+    const buttons = document.querySelectorAll("#answers button");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correct) btn.style.background = "#22c55e";
+        if (i === index && i !== correct) btn.style.background = "#ef4444";
+    });
+
+    if (index === correct) score++;
+
+    document.getElementById("next-btn").style.display = "block";
+}
+
+function nextQuestion() {
+    current++;
+    if (current < quiz.length) {
+        loadQuestion();
+    } else {
+        showScore();
+    }
+}
+
+function showScore() {
+    document.getElementById("question").textContent = "Quiz terminé 🎉";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("next-btn").style.display = "none";
+    document.getElementById("timer").style.display = "none";
+    document.getElementById("score").textContent = "Score : " + score + "/" + quiz.length;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
